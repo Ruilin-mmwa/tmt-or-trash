@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Goldman Stanley · The Final Round</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+ --bg:#080c14; --bg2:#0b111c; --card:#0f1726; --panel:#121d2f;
+ --ink:#ece6d6; --soft:#c8cdd6; --mut:#828ea1;
+ --gold:#c2a14d; --gold2:#e0c478; --line:rgba(194,161,77,.22); --line2:rgba(194,161,77,.42);
+ --green:#4f9b76; --green-t:#a6d3ba; --ox:#9c4646; --ox-t:#d6a3a3;
+ --serif:'Cormorant Garamond',Georgia,serif; --sans:'Hanken Grotesk',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:
+   radial-gradient(120% 70% at 50% -10%, rgba(194,161,77,.10), transparent 60%),
+   radial-gradient(100% 60% at 50% 120%, rgba(36,54,86,.35), transparent 70%),
+   var(--bg);
+ color:var(--ink); font-family:var(--sans); -webkit-font-smoothing:antialiased; min-height:100vh}
+#stage{max-width:1000px; margin:0 auto; padding:26px 18px 56px}
+.narrow{max-width:560px; margin:0 auto}
+.cols{display:grid; grid-template-columns:1fr; gap:24px; align-items:center}
+@media(min-width:780px){ .cols{grid-template-columns:minmax(0,.85fr) 1.15fr} }
+.frame{position:relative; border:1px solid var(--line); border-radius:4px; background:linear-gradient(180deg,rgba(255,255,255,.015),transparent); padding:26px 22px}
+.frame::before,.frame::after{content:""; position:absolute; width:14px; height:14px; border:1px solid var(--gold)}
+.frame::before{top:-1px; left:-1px; border-right:0; border-bottom:0}
+.frame::after{bottom:-1px; right:-1px; border-left:0; border-top:0}
+.eyebrow{font-size:11px; letter-spacing:.32em; text-transform:uppercase; color:var(--gold); font-weight:500}
+.rule{height:1px; background:linear-gradient(90deg,transparent,var(--line2),transparent); margin:16px 0}
+.mono{width:64px; height:64px; border-radius:50%; border:1px solid var(--gold); display:flex; align-items:center; justify-content:center; margin:0 auto; font-family:var(--serif); font-size:26px; letter-spacing:.04em; color:var(--gold2)}
+h1{font-family:var(--serif); font-weight:500; font-size:46px; line-height:1.02; margin:14px 0 6px; letter-spacing:.01em}
+.sub{color:var(--soft); font-size:15px; line-height:1.6; font-weight:400}
+.mut{color:var(--mut)}
+.center{text-align:center}
+.btn{font-family:var(--sans); font-weight:600; letter-spacing:.06em; text-transform:uppercase; font-size:13px;
+ background:var(--gold); color:#15110a; border:none; border-radius:3px; padding:14px 26px; cursor:pointer; width:100%; transition:background .2s,transform .1s}
+.btn:hover{background:var(--gold2)} .btn:active{transform:scale(.99)}
+.ghost{background:none; border:1px solid var(--line2); color:var(--gold2)} .ghost:hover{background:rgba(194,161,77,.07)}
+.link{background:none;border:none;color:var(--mut);text-decoration:underline;cursor:pointer;font-size:12px;font-family:var(--sans);padding:8px 0;letter-spacing:.02em}
+video{display:block; margin:0 auto; width:auto; height:auto; max-width:100%; max-height:60vh; border:1px solid var(--line2); border-radius:3px; background:#000}
+.cap{font-family:var(--serif); font-style:italic; font-size:18px; color:var(--soft); line-height:1.5; margin-top:12px; text-align:center}
+.hud{display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; font-size:10px; letter-spacing:.22em; text-transform:uppercase}
+.pips{display:flex; gap:5px; align-items:center; margin-top:6px}
+.pip{width:9px; height:9px; transform:rotate(45deg); background:transparent; border:1px solid var(--line2)}
+.pip.on{background:var(--gold)} .pip.x{border-color:var(--ox)} .pip.x.on{background:var(--ox)}
+.who{font-family:var(--serif); font-style:italic; font-size:17px; color:var(--gold2); margin:2px 0 12px}
+.q{font-family:var(--serif); font-size:25px; line-height:1.25; font-weight:500; margin:16px 0 6px}
+.grid{display:grid; gap:10px; margin-top:10px}
+.tile{display:flex; align-items:center; gap:14px; background:var(--panel); border:1px solid var(--line); border-radius:3px;
+ padding:15px 16px; color:var(--ink); font-family:var(--sans); font-size:15px; text-align:left; cursor:pointer; transition:border-color .18s,transform .1s,background .18s}
+.tile:hover{border-color:var(--line2); background:#17243a; transform:translateY(-1px)}
+.tile:active{transform:scale(.995)}
+.tile .ltr{font-family:var(--serif); font-size:17px; color:var(--gold2); width:30px; height:30px; flex:0 0 auto;
+ border:1px solid var(--line2); border-radius:50%; display:flex; align-items:center; justify-content:center}
+.fb{margin-top:14px; padding:16px 18px; background:var(--card); border:1px solid var(--line); border-radius:3px}
+.verdict{font-weight:600; letter-spacing:.12em; text-transform:uppercase; font-size:12px; margin-bottom:7px}
+.ok{color:var(--green-t)} .no{color:var(--ox-t)}
+.reveal-t{color:var(--soft); font-size:14px; line-height:1.6}
+.timer{display:flex; align-items:center; gap:11px; margin:0 0 14px; font-size:11px; letter-spacing:.22em; text-transform:uppercase; color:var(--mut)}
+.timer #tnum{font-family:var(--serif); font-size:19px; color:var(--gold2); min-width:14px; text-align:center}
+.timer-track{flex:1; height:4px; background:var(--panel); border-radius:999px; overflow:hidden}
+.timer-bar{height:100%; width:100%; background:var(--gold)}
+.timer.urgent #tnum{color:var(--ox-t)}
+.timer.urgent .timer-bar{background:var(--ox)}
+.big{font-family:var(--serif); font-size:44px; font-weight:500; line-height:1.05; margin:12px 0 4px}
+.fade{animation:fade .6s ease both}
+@keyframes fade{from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none}}
+.foot{font-size:11px; color:var(--mut); margin-top:18px; line-height:1.5; letter-spacing:.02em; text-align:center}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script>
+const Q=[
+ {who:"Ken · Cornell",clip:"q1_ken_lifo.mp4",q:"In a period of rising prices, which inventory method gives the higher COGS (and lower profit)?",opts:["FIFO","LIFO","Weighted average","They're identical"],c:1,rev:"LIFO — last-in-first-out pushes COGS up and profit down."},
+ {who:"Ken · Cornell",clip:"q2_ken_dtl.mp4",q:"Why do so many M&A deals create a Deferred Tax Liability?",opts:["Asset write-up: book value exceeds tax basis","Goodwill amortises for tax","The cash sweep","A dividend recap"],c:0,rev:"The asset step-up makes book value exceed tax basis, so future taxes build a DTL."},
+ {who:"Ken · Cornell",clip:"q3_ken_top5.mp4",q:"The five largest companies in the world by market cap are all in which sector?",opts:["Energy","Tech","Banking","Healthcare"],c:1,okClip:"pos2.mp4",rev:"All tech. That's why TMT is the best group."},
+ {who:"Michael · UCL",clip:"q4_mike_mult.mp4",q:"Quick mental math: 47 × 113 = ?",opts:["5,211","5,311","5,431","5,113"],c:1,rev:"5,311. One, two, three…"},
+ {who:"Michael · UCL",clip:"q5_mike_convbond.mp4",q:"Accounting treatment for a convertible bond that converts to shares before maturity?",opts:["Debt is reclassified into equity","A new goodwill line","Recognise revenue","Expense it through the P&L"],c:0,rev:"The debt liability moves into equity — liability down, equity up."},
+ {who:"Parker · Boston College",clip:"q6_parker_sqrt.mp4",q:"Square root of 529?",opts:["21","23","27","33"],c:1,rev:"23 — just like the GOAT (and if you say LeBron, you're out)."},
+ {who:"Parker · Boston College",clip:"q7_parker_nwc.mp4",q:"A company has negative working capital — generally good or bad?",opts:["Always bad","Often a good sign — suppliers fund operations","Illegal","Makes no difference"],c:1,rev:"Often good — suppliers and customers are financing the business."},
+ {who:"Parker · Boston College",clip:"q8_parker_coe.mp4",q:"Cost of equity / WACC — higher for a $500M or a $5B company?",opts:["$500M — the smaller one","$5B — the bigger one","Identical","Can't say"],c:0,rev:"Smaller company, size premium — the $500M name carries the higher cost of capital."},
+ {who:"Andy · Stanford MBA",clip:"q9_andy_bsadj.mp4",q:"Main adjustments when combining the balance sheet in an M&A deal?",opts:["Write assets up to fair value and book goodwill","Just add the two balance sheets","Delete all intangibles","Convert everything to LIFO"],c:0,rev:"Purchase accounting: step assets to fair value, plug goodwill, wipe target equity."},
+ {who:"Samuel · Birmingham → Yale",clip:"q10_sam_sum.mp4",q:"Brain teaser: the sum of all integers from 8 to 99 (inclusive)?",opts:["4,815","4,922","5,050","4,554"],c:1,rev:"(8 + 99) × 92 ÷ 2 = 4,922."},
+ {who:"Samuel · Birmingham → Yale",clip:"q11_sam_val.mp4",q:"Which valuation method gives the highest value? (David's trick.)",opts:["DCF","Precedent transactions","It depends — it's a trap","Comparable companies"],c:2,rev:"Don't start answering — you think I'd ask you that? It depends."},
+ {who:"Baron · NYU",clip:"q12_baron_dep.mp4",q:"Undervalue a $100M property to $20M and depreciate over 39 years — annual straight-line write-off?",opts:["$410k","$513k","$769k","$1.0M"],c:1,rev:"$20M ÷ 39 ≈ $513,000. Magnificent."},
+ {who:"Baron · NYU",clip:"q13_baron_merge.mp4",q:"Which 'merger' did Baron pitch — and David loved?",opts:["The US acquires Canada","A US–Mexico merger","The EU buys the UK","Apple buys Tesla"],c:0,rev:"The US acquires Canada — trading at a discount since the Trudeau years."},
+ {who:"Michael · UCL",clip:"q14_mike_fx.mp4",q:"Roughly, what is the EUR/USD exchange rate?",opts:["About 1.05–1.10","About 0.80","About 1.50","About 2.00"],c:0,rev:"About 1.05–1.10. It's everywhere — cover of the FT."}
+];
+const POS=["pos1.mp4","pos3.mp4","pos4.mp4","pos5.mp4","pos6.mp4"];
+const NEG=["neg1.mp4","neg2.mp4","neg3.mp4","neg4.mp4","neg5.mp4","neg6.mp4","neg7.mp4","neg8.mp4"];
+const WIN="win.mp4", LOSE="ciao.mp4", NEED=8, MAXW=3, C="clips/";
+const stage=document.getElementById("stage");
+let pool=[],idx=0,correct=0,wrong=0,qtimer=null;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+function play(){const v=document.getElementById("vid");if(!v)return;v.muted=false;const p=v.play();if(p&&p.catch)p.catch(function(){});}
+
+function hud(){
+ let o="";for(let i=0;i<NEED;i++)o+='<span class="pip '+(i<correct?'on':'')+'"></span>';
+ let x="";for(let i=0;i<MAXW;i++)x+='<span class="pip x '+(i<wrong?'on':'')+'"></span>';
+ return '<div class="hud fade"><div><div class="mut">The Offer</div><div class="pips">'+o+'</div></div>'
+  +'<div style="text-align:right"><div class="mut">Strikes</div><div class="pips" style="justify-content:flex-end">'+x+'</div></div></div>';
+}
+
+function renderCover(){
+ stage.innerHTML='<div class="frame fade center narrow">'
+  +'<div class="eyebrow">Goldman Stanley &middot; TMT Investment Banking</div>'
+  +'<div class="rule"></div>'
+  +'<div class="mono">GS</div>'
+  +'<h1>The Final Round</h1>'
+  +'<p class="sub">A closed-door interview with David — Senior Associate, TMT. Old money, sharp questions, no second chances.</p>'
+  +'<div class="rule"></div>'
+  +'<p class="sub" style="margin:0 0 20px"><span style="color:var(--green-t)">Eight correct</span> and the offer is yours. <span style="color:var(--ox-t)">Three wrong</span> and you are shown the door.</p>'
+  +'<button class="btn" onclick="renderWelcome()">Enter the room</button></div>'
+  +'<p class="foot">Footage from TikTok @theswisschris &middot; assembled locally for personal use. Copyright remains with the creator.</p>';
+}
+function renderWelcome(){
+ stage.innerHTML='<div class="frame fade narrow">'
+  +'<div class="eyebrow center">Welcome &middot; The Final Round</div><div class="rule"></div>'
+  +'<video id="vid" src="'+C+'welcome.mp4" autoplay playsinline controls></video>'
+  +'<p class="cap">&ldquo;Haha, sorry I&rsquo;m late. Nice to meet you &mdash; I&rsquo;m David, from the TMT team at Goldman Stanley. What can I do for you, kiddo? Summer internship &mdash; last round? No pressure, son. No pressure. Let&rsquo;s start.&rdquo;</p>'
+  +'<div class="rule"></div>'
+  +'<button class="btn" onclick="start()">Begin the round</button>'
+  +'<div class="center"><button class="link" onclick="start()">Skip the pleasantries</button></div></div>';
+ play();
+}
+function start(){pool=shuffle(Q.slice());
+ const i=pool.findIndex(function(q){return q.clip==="q3_ken_top5.mp4";});
+ if(i>0){pool.unshift(pool.splice(i,1)[0]);}
+ idx=0;correct=0;wrong=0;renderQ();}
+
+function renderQ(){
+ const cur=pool[idx];
+ stage.innerHTML=hud()+'<div class="frame fade"><div class="cols">'
+  +'<div class="col-vid"><div class="eyebrow">David asks &middot; question '+(idx+1)+'</div>'
+  +'<div class="who">'+cur.who+'</div>'
+  +'<video id="vid" src="'+C+cur.clip+'" autoplay playsinline controls></video></div>'
+  +'<div class="col-q"><div class="q">'+cur.q+'</div><div id="opts"></div></div>'
+  +'</div></div>';
+ const v=document.getElementById("vid"); v.onended=showOpts;
+ play();
+ document.getElementById("opts").innerHTML='<p class="mut" style="font-size:13px;margin:12px 0 0">Let him finish, then answer. &nbsp;<button class="link" onclick="showOpts()">Answer now</button></p>';
+}
+function showOpts(){
+ const v=document.getElementById("vid"); if(v)v.onended=null;
+ const cur=pool[idx]; const slot=document.getElementById("opts"); if(!slot)return;
+ let g='<div class="timer" id="timer"><span>Time</span><span id="tnum">5</span><div class="timer-track"><div class="timer-bar" id="tbar"></div></div></div><div class="grid">';
+ cur.opts.forEach(function(o,k){g+='<button class="tile" onclick="answer('+k+')"><span class="ltr">'+"ABCD"[k]+'</span><span>'+o+'</span></button>';});
+ slot.outerHTML='<div id="opts">'+g+'</div>';
+ startCountdown();
+}
+function startCountdown(){
+ clearInterval(qtimer); let left=5; const DUR=5;
+ qtimer=setInterval(function(){
+  left-=0.1;
+  const bar=document.getElementById("tbar"), num=document.getElementById("tnum"), box=document.getElementById("timer");
+  if(!bar){clearInterval(qtimer);return;}
+  bar.style.width=Math.max(0,left/DUR*100)+"%";
+  if(num)num.textContent=Math.max(0,Math.ceil(left));
+  if(box&&left<=2)box.classList.add("urgent");
+  if(left<=0){clearInterval(qtimer); answer(-1);}
+ },100);
+}
+function answer(k){
+ clearInterval(qtimer);
+ const cur=pool[idx]; const ok=(k===cur.c);
+ if(ok)correct++;else wrong++;
+ const ending = ok&&correct>=NEED ? "win" : (!ok&&wrong>=MAXW ? "lose" : "next");
+ const clip = ending==="win"?WIN : ending==="lose"?LOSE : (ok?(cur.okClip||pick(POS)):pick(NEG));
+ renderReaction(ok,cur.rev,clip,ending);
+}
+function renderReaction(ok,rev,clip,ending){
+ stage.innerHTML=hud()+'<div class="frame fade"><div class="cols">'
+  +'<div class="col-vid"><div class="eyebrow">David&rsquo;s reaction</div>'
+  +'<video id="vid" src="'+C+clip+'" autoplay playsinline controls></video></div>'
+  +'<div class="col-q"><div class="fb"><div class="verdict '+(ok?'ok':'no')+'">'+(ok?'Correct':'Wrong')+'</div>'
+  +'<div class="reveal-t">'+rev+'</div></div>'
+  +'<div id="cont" style="margin-top:16px"></div></div>'
+  +'</div></div>';
+ const v=document.getElementById("vid"); const cont=document.getElementById("cont");
+ const go = ending==="win"?"renderWin()":ending==="lose"?"renderLose()":"nextQ()";
+ const label = ending==="next" ? "Next question" : "See the verdict";
+ v.onended=function(){cont.innerHTML='<button class="btn" onclick="'+go+'">'+label+'</button>';};
+ cont.innerHTML='<button class="link" onclick="'+go+'">Skip &middot; '+label+'</button>';
+ play();
+}
+function nextQ(){idx++; if(idx>=pool.length){renderLose(true);return;} renderQ();}
+
+function renderWin(){
+ stage.innerHTML='<div class="frame fade center narrow">'
+  +'<div class="eyebrow">The Verdict</div><div class="rule"></div>'
+  +'<div class="big" style="color:var(--gold2)">Welcome to the firm.</div>'
+  +'<p class="sub">Top-bucket. The offer is yours — '+correct+' correct, '+wrong+' strike'+(wrong===1?'':'s')+'.</p>'
+  +'<video id="vid" src="'+C+'win.mp4" autoplay playsinline controls style="margin:14px auto"></video>'
+  +'<p class="cap">Ciao ciao.</p><div class="rule"></div>'
+  +'<button class="btn ghost" onclick="renderCover()">Run it back</button></div>';
+ play();
+}
+function renderLose(ranOut){
+ stage.innerHTML='<div class="frame fade center narrow">'
+  +'<div class="eyebrow">The Verdict</div><div class="rule"></div>'
+  +'<div class="big" style="color:var(--ox-t)">Not a fit.</div>'
+  +'<p class="sub">'+(ranOut?'The questions ran out before eight landed.':'Three wrong — &agrave; la poubelle.')+' '+correct+' correct, '+wrong+' wrong. Better luck next year.</p>'
+  +'<video id="vid" src="'+C+'ciao.mp4" autoplay playsinline controls style="margin:14px auto"></video>'
+  +'<p class="cap">Ciao ciao.</p><div class="rule"></div>'
+  +'<button class="btn ghost" onclick="renderCover()">Run it back</button></div>';
+ play();
+}
+renderCover();
+</script>
+</body>
+</html>
